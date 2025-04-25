@@ -5,7 +5,7 @@
 ### NLP Komponente 
 - Levensthein-Distanz zur Fehlererkennung 
 - Duden zur Ausbesserung der fehlerhaften Wörter
-- Personen/Wörter/Länder mit geringer Levensthein-Distanz könneten die gleichen sein
+- Personen/Wörter/Länder mit geringer Levensthein-Distanz könnten identisch sein
 - Erkennen von Datumsangaben, also z.B 1920 oder 13.12.1920 oder 12/13/1920 usw.
 - Synonyme sollten kategorisiert werden
 ### Graphdatenbank
