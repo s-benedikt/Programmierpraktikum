@@ -15,8 +15,8 @@
 #### Budget
 $0
 ---
-#### Beschreibung
-In der Geschichtsforschung ist es eine wichƟge Fragestellung, wie und in welchen Zusammenhängen der Begriff Central Easters Europe (bzw. die Synonyme: CEE, Eastern Europe, …) verwendet werden, im Zusammenhang mit welchen Ländern, Orten, Ereignissen, Daten und Personen und wie sich die Verwendung dieses Begriffes über die Zeit verändert. Dazu soll im Rahmen dieses SoŌwareprojektes eine Graphdatenbank entwickelt werden, um solche Analysen zu unterstützen.
+#### Beschreibung \,
+In der Forschung ist es eine wichtige Fragestellung, wie und in welchen Zusammenhängen der Begriff Central Easters Europe (bzw. die Synonyme: CEE, Eastern Europe, …) verwendet werden, im Zusammenhang mit welchen Ländern, Orten, Ereignissen, Daten und Personen und wie sich die Verwendung dieses Begriffes über die Zeit verändert. Dazu soll im Rahmen dieses Softwareprojektes eine Graphdatenbank entwickelt werden, um solche Analysen zu unterstützen.
 ---
 #### Ziele
 - Projektsteckbrief, User Stories & Projektanforderungen erarbeiten
