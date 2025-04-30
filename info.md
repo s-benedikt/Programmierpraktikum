@@ -13,7 +13,7 @@
 - First Meeting: 30.04.2025
 ---
 #### Budget
-$0
+- $0
 ---
 #### Beschreibung 
 - In der Forschung ist es eine wichtige Fragestellung, wie und in welchen Zusammenhängen der Begriff Central Easters Europe (bzw. die Synonyme: CEE, Eastern Europe, …) verwendet werden, im Zusammenhang mit welchen Ländern, Orten, Ereignissen, Daten und Personen und wie sich die Verwendung dieses Begriffes über die Zeit verändert. Dazu soll im Rahmen dieses Softwareprojektes eine Graphdatenbank entwickelt werden, um solche Analysen zu unterstützen.
