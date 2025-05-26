@@ -4,6 +4,8 @@ import spacy
 from collections import Counter
 import Levenshtein
 nlp = spacy.load("en_core_web_sm")
+import nltk
+from nltk.stem.snowball import SnowballStemmer
 
 doc = nlp("""The shortcomings of such a limited interpretation of Europe became evident
 as soon as the process of liberation and reconstruction of East Central Europe
@@ -85,6 +87,20 @@ def clean(tokens):
                     cleaned.append(token.text.lower()) #lowercase for simpler text analysis
     return cleaned
 
+def stammwortreduktion(strings):
+    reduced = []
+    stemmer = SnowballStemmer(language='english')
+    for token in strings:
+        reduced.append(stemmer.stem(token))
+    return reduced
+
+def lemmatization(strings):
+    lemmaed = []
+    tokens = nlp(" ".join(strings))
+    for token in tokens:
+        lemmaed.append(token.lemma_)
+    return lemmaed
+
 def rel_levenshtein(tokens):
     pairs = set()
     for word1 in tokens:
@@ -94,13 +110,18 @@ def rel_levenshtein(tokens):
                     pairs.add((word1, word2))
     return pairs
 
-
 def analyze(text):
     sentences = list(text.sents) #für späteres satzspezifisches analysieren
     cleaned = clean(text)
+    cleanred = stammwortreduktion(cleaned)
+    cleanlemma = lemmatization(cleaned)
     #hier relative levenshtein zur duplikaterkennung, hier z.b. "balkan" & "balkans"
-    relevantwords = Counter(cleaned)
-    return relevantwords
+    cleancount = Counter(cleaned)
+    redcount = Counter(cleanred)
+    lemmacount = Counter(cleanlemma)
+    print("cleaned: \n", cleancount)
+    print("reduced: \n", redcount)
+    print("lemmatized: \n", lemmacount)
 
 print(analyze(doc))
-print(rel_levenshtein(clean(doc)))
+#print(rel_levenshtein(clean(doc)))
