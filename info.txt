@@ -1,0 +1,6 @@
+input_doc ist die .docx Datei
+output_path ist ein Pfad zum speichern von:
+- nodes.csv
+	:ID,text,type,chapter,preprocessed,:LABEL
+- edges.csv
+	:START_ID,:END_ID,:TYPE
