@@ -1,0 +1,2 @@
+[console_scripts]
+text-analysis-tool = text_analysis_tool.main:main

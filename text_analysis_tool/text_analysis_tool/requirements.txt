@@ -1,0 +1,12 @@
+numpy
+pandas
+matplotlib
+scikit-learn
+seaborn
+scipy
+python-docx
+spacy
+networkx
+nltk
+py2neo
+PyQt5
