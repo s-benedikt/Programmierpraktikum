@@ -1,6 +1,5 @@
 # Programmierpraktikum
 
-
 ## Große Aufgabenblöcke
 ### NLP Komponente 
 - Levensthein-Distanz zur Fehlererkennung 
