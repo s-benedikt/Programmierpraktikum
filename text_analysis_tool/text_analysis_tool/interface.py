@@ -175,6 +175,10 @@ class DirectoryBrowser(QMainWindow):
         self.input_file_edit.setStyleSheet(self.path_edit.styleSheet())
         self.input_file_edit.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
+        self.path_edit.returnPressed.connect(lambda: self.input_file_edit.setFocus())
+        self.input_file_edit.returnPressed.connect(lambda: self.run_button.click())
+
+
         self.input_file_browse_button = QPushButton("Browse")
         self.input_file_browse_button.setFixedWidth(100)
         self.input_file_browse_button.setMinimumHeight(32)
