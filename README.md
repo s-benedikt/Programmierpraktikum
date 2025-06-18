@@ -1,6 +1,6 @@
 # Programmierpraktikum
 ## Execute
-Go into the **text_analysis_tool** folder. Create a **.venv** and install the requirements.txt. Also install the languge package you want to use and and execute the **main.py** file.
+Go into the **text_analysis_tool** folder. Create a **.venv** and install the requirements.txt. Also install the languge package you want to use. Use the CMD, navigate to the folder **text_analysis_tool** and run the command **pip install -e** to install the package. Then execute the **main.py** file.
 ## Licence
 Please reference LICENCE.md
 ## Sources

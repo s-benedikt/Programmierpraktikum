@@ -1,6 +1,7 @@
 setup.py
 text_analysis_tool/__init__.py
 text_analysis_tool/bulk_import_tool.py
+text_analysis_tool/interface.py
 text_analysis_tool/main.py
 text_analysis_tool/preprocessing.py
 text_analysis_tool.egg-info/PKG-INFO
