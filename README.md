@@ -1,5 +1,16 @@
 # Programmierpraktikum
+## Execute
+Go into the **text_analysis_tool** folder. Create a **.venv** and install the requirements.txt. Also install the languge package you want to use and and execute the **main.py** file.
+## Licence
+Please reference LICENCE.md
+## Sources
+Please reference SOURCES.md
+## Project Information
+Please refenece INFO.md
+## Documents
+Documents that were required to create during the Seminar and from the Product Owner are stored in the **Documents** folder.
 
+---
 ## Große Aufgabenblöcke
 ### NLP Komponente 
 - Levensthein-Distanz zur Fehlererkennung 
