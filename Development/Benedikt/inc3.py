@@ -81,7 +81,7 @@ def process_paragraph(paragraph_text, paragraph_id, chapter_title):
         
         # Verknüpfung der Entitäten mit ihren Tokens
         for token in ent:
-            token_id = f"{sent_id}_token_{token.i}"
+            token_id = f"{sent_id}_token_{token.i}" # type: ignore
             if token_id in G:
                 G.add_edge(ent_id, token_id, relationship="consists_of")
 
@@ -98,7 +98,7 @@ def process_word_document(doc_path):
             continue
             
         # Kapitelerkennung (einfache Heuristik)
-        if para.style.name.startswith('Heading'):
+        if para.style.name.startswith('Heading'): # type: ignore
             current_chapter = text
             G.add_node(current_chapter, type="chapter")
             continue
