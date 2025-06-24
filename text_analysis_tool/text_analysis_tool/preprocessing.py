@@ -12,12 +12,64 @@ from ast import literal_eval
 import csv
 import sys
 import os
+from preprocessing_functions import *
+import docx2txt
+
+
+# ---isas new preprocessing code
+# NOTE: da ist noch ein fehler irgendwo, wenn man es mit dem ganzen dokument laufen lässt, für einen teil hats funktioniert...
+# mehr dazu im Meeting 25.06.25
+
+nlp = spacy.load("en_core_web_sm")
+
+def preprocessing(input_doc, output_path):
+    text = docx2txt.process(input_doc)
+    nlp.max_length = 1300000
+    doc = nlp(text)
+    # v by isa, do not change
+    clean_text = lemmatize(clean(doc))
+    wordset = set(clean_text)
+    sentences = split_sentences(doc)
+    clean_sentences = [lemmatize(clean(sent)) for sent in sentences]
+    node_dict = {}
+    id = 0
+    count_dict = count(clean_text)
+    sentiment_dict = sentiment_analysis(sentences, wordset, clean_sentences)
+    sentence_dict = sentence_analysis(clean_sentences, wordset, 2) #threshold can be adjusted as needed
+    # ^ do not change
+    # v synonym analysis, labels
+    # synonym_dict = {}
+    # ^
+    for word in wordset:
+        node_dict[word] = []
+        node_dict[word].append(id) #gives id
+        node_dict[word].append(word) #appends word
+        node_dict[word].append(count_dict[word]) #appends counter of word
+        node_dict[word].append(sentiment_dict[word]) #appends list of sentiments of word
+        node_dict[word].append("label") #appends label TODO (Olga)
+        id += 1
+
+    edges = []
+    for word in wordset:
+        for word2 in sentence_dict[word]:
+            edges.append([node_dict[word][0], node_dict[word2][0], "appear together"])
+        #synonym dict soll für jedes wort eine liste an synonymen enthalten
+        #for word2 in synonym_dict[word]:
+            #edges.append([node_dict[word][0], node_dict[word2][0], "synonym"])
+
+    with open(output_path + "nodes.csv", mode = "w", newline = "") as file:
+        writer = csv.writer(file)
+        for word in node_dict:
+            writer.writerow(node_dict[word])
+
+    with open(output_path + "edge.csv", mode = "w", newline = "") as file:
+        writer = csv.writer(file)
+        writer.writerows(edges)
 
 def __init__(input_path, output_path):
     # Do something and call other functions
     print("This is a placeholder for the __init__ function. Please implement the logic here.")
-
-
+    preprocessing(input_path, output_path)
 
 
 # --- Olde code ---
