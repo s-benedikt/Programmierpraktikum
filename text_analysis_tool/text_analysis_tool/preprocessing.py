@@ -12,13 +12,9 @@ from ast import literal_eval
 import csv
 import sys
 import os
-from preprocessing_functions import *
+from text_analysis_tool import processing_functions as pf
 import docx2txt
 
-
-# ---isas new preprocessing code
-# NOTE: da ist noch ein fehler irgendwo, wenn man es mit dem ganzen dokument laufen lässt, für einen teil hats funktioniert...
-# mehr dazu im Meeting 25.06.25
 
 nlp = spacy.load("en_core_web_sm")
 
@@ -27,15 +23,15 @@ def preprocessing(input_doc, output_path):
     nlp.max_length = 1300000
     doc = nlp(text)
     # v by isa, do not change
-    clean_text = lemmatize(clean(doc))
+    clean_text = pf.lemmatize(pf.clean(doc))
     wordset = set(clean_text)
-    sentences = split_sentences(doc)
-    clean_sentences = [lemmatize(clean(sent)) for sent in sentences]
+    sentences = pf.split_sentences(doc)
+    clean_sentences = [pf.lemmatize(pf.clean(sent)) for sent in sentences]
     node_dict = {}
     id = 0
-    count_dict = count(clean_text)
-    sentiment_dict = sentiment_analysis(sentences, wordset, clean_sentences)
-    sentence_dict = sentence_analysis(clean_sentences, wordset, 2) #threshold can be adjusted as needed
+    count_dict = pf.count(clean_text)
+    sentiment_dict = pf.sentiment_analysis(sentences, wordset, clean_sentences)
+    sentence_dict = pf.sentence_analysis(clean_sentences, wordset, 2) #threshold can be adjusted as needed
     # ^ do not change
     # v synonym analysis, labels
     # synonym_dict = {}
