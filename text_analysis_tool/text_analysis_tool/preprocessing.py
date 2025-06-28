@@ -68,7 +68,7 @@ def __init__(input_path, output_path):
     preprocessing(input_path, output_path)
 
 
-# --- Olde code ---
+# --- Old code ---
 # csv.field_size_limit(sys.maxsize)
 
 # # Laden des englischen Sprachmodells für spaCy
