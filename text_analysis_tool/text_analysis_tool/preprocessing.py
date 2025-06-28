@@ -31,7 +31,7 @@ def preprocessing(input_doc, output_path):
     id = 0
     count_dict = pf.count(clean_text)
     sentiment_dict = pf.sentiment_analysis(sentences, wordset, clean_sentences)
-    sentence_dict = pf.sentence_analysis(clean_sentences, wordset, 2) #threshold can be adjusted as needed
+    sentence_dict = pf.sentence_analysis(clean_sentences, wordset, 10) #threshold can be adjusted as needed
     # ^ do not change
     # v synonym analysis, labels
     # synonym_dict = {}
@@ -58,7 +58,7 @@ def preprocessing(input_doc, output_path):
         for word in node_dict:
             writer.writerow(node_dict[word])
 
-    with open(output_path + "edge.csv", mode = "w", newline = "") as file:
+    with open(output_path + "edges.csv", mode = "w", newline = "") as file:
         writer = csv.writer(file)
         writer.writerows(edges)
 
