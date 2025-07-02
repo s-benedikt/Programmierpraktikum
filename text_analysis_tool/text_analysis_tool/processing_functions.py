@@ -4,6 +4,8 @@
 import spacy
 from collections import Counter
 from nltk.sentiment.vader import SentimentIntensityAnalyzer
+from collections import defaultdict
+from nltk.corpus import wordnet as wn
 
 nlp = spacy.load("en_core_web_sm")
 
@@ -67,4 +69,33 @@ def sentence_analysis(clean_sentences, wordset, threshold):
     analysis_dict = {x: [y for y in wordset if count_dict[(x,y)] >= threshold] for x in wordset}
     return analysis_dict
 
+def label_mapping(doc, wordset):
+    lemma_pos = defaultdict(list)
+    for token in doc:
+        if not token.is_punct and not token.is_space:
+            lemma = token.lemma_.lower()
+            if lemma in wordset:
+                lemma_pos[lemma].append(token.pos_)
+    
+    pos_labels = {}
+    for lemma, tags in lemma_pos.items():
+        if tags:
+            pos_counter = Counter(tags)
+            most_common = pos_counter.most_common(1)[0][0]
+            pos_labels[lemma] = most_common
+        else:
+            pos_labels[lemma] = "X"
+    return pos_labels
+
 #todo: def synonym_analysis; def label_mapping
+
+def get_synonyms_nltk(word):
+    """Gibt eindeutige WordNet‑Synonyme für ein Wort zurück."""
+    synsets = wn.synsets(word)
+    lemmas = set()
+    for syn in synsets:
+        for lemma in syn.lemmas():
+            name = lemma.name().replace("_", " ")
+            if name.lower() != word.lower():
+                lemmas.add(name)
+    return sorted(lemmas)
