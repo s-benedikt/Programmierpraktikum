@@ -7,17 +7,20 @@ from nltk.stem.snowball import EnglishStemmer
 import nltk
 from nltk.tokenize import sent_tokenize
 from py2neo import Graph, Node, Relationship
-import csv
 from ast import literal_eval
 import csv
 import sys
 import os
-from text_analysis_tool import processing_functions as pf
 import docx2txt
-
+#from text_analysis_tool.text_analysis_tool_u 
+import processing_functions as pf
+from nltk.corpus import wordnet as wn
+from collections import defaultdict, Counter
 
 nlp = spacy.load("en_core_web_sm")
-nltk.download('punkt')  
+nltk.download("wordnet", quiet="True")
+nltk.download("omw-1.4")
+
 def preprocessing(input_doc, output_path):
     text = docx2txt.process(input_doc)
     nlp.max_length = 1300000
@@ -31,10 +34,18 @@ def preprocessing(input_doc, output_path):
     id = 0
     count_dict = pf.count(clean_text)
     sentiment_dict = pf.sentiment_analysis(sentences, wordset, clean_sentences)
-    sentence_dict = pf.sentence_analysis(clean_sentences, wordset, 2) #threshold can be adjusted as needed
+    sentence_dict = pf.sentence_analysis(clean_sentences, wordset, 10) #threshold can be adjusted as needed
     # ^ do not change
     # v synonym analysis, labels
-    # synonym_dict = {}
+    pos_labels = pf.label_mapping(doc, wordset)   
+    # synonym analysis - synonyme nur aus dem Text
+    # {word: [list of synonyms]}
+    synonym_dict = {}
+    for word in wordset:
+        syns = get_synonyms_nltk(word)
+        valid_syns = [syn for syn in syns if syn in wordset and syn != word]
+        synonym_dict[word] = valid_syns
+
     # ^
     for word in wordset:
         node_dict[word] = []
@@ -42,23 +53,24 @@ def preprocessing(input_doc, output_path):
         node_dict[word].append(word) #appends word
         node_dict[word].append(count_dict[word]) #appends counter of word
         node_dict[word].append(sentiment_dict[word]) #appends list of sentiments of word
-        node_dict[word].append("label") #appends label TODO (Olga)
+        node_dict[word].append(pos_labels.get(word, "X")) #appends POS label TODO 
         id += 1
 
     edges = []
     for word in wordset:
+        # Co‑Occurrence‑Kanten
         for word2 in sentence_dict[word]:
-            edges.append([node_dict[word][0], node_dict[word2][0], "appear together"])
-        #synonym dict soll für jedes wort eine liste an synonymen enthalten
-        #for word2 in synonym_dict[word]:
-            #edges.append([node_dict[word][0], node_dict[word2][0], "synonym"])
+            edges.append([node_dict[word][0], node_dict[word2][0], "CO_OCCURRENCE"])
+        # Synonym‑Kanten
+        for word2 in synonym_dict.get(word, []):
+            edges.append([node_dict[word][0], node_dict[word2][0], "SYNONYM_OF"])
 
     with open(output_path + "nodes.csv", mode = "w", newline = "") as file:
         writer = csv.writer(file)
         for word in node_dict:
             writer.writerow(node_dict[word])
 
-    with open(output_path + "edge.csv", mode = "w", newline = "") as file:
+    with open(output_path + "edges.csv", mode = "w", newline = "") as file:
         writer = csv.writer(file)
         writer.writerows(edges)
 
@@ -68,7 +80,7 @@ def __init__(input_path, output_path):
     preprocessing(input_path, output_path)
 
 
-# --- Olde code ---
+# --- Old code ---
 # csv.field_size_limit(sys.maxsize)
 
 # # Laden des englischen Sprachmodells für spaCy
