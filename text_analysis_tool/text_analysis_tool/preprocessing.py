@@ -17,7 +17,7 @@ import docx2txt
 
 
 nlp = spacy.load("en_core_web_sm")
-
+nltk.download('punkt')  
 def preprocessing(input_doc, output_path):
     text = docx2txt.process(input_doc)
     nlp.max_length = 1300000
