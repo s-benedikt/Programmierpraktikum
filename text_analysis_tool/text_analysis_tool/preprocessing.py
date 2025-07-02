@@ -13,12 +13,12 @@ import sys
 import os
 import docx2txt
 #from text_analysis_tool.text_analysis_tool_u 
-import processing_functions as pf
+from text_analysis_tool import processing_functions as pf
 from nltk.corpus import wordnet as wn
 from collections import defaultdict, Counter
 
 nlp = spacy.load("en_core_web_sm")
-nltk.download("wordnet", quiet="True")
+nltk.download("wordnet", quiet=True)
 nltk.download("omw-1.4")
 
 def preprocessing(input_doc, output_path):
@@ -42,7 +42,7 @@ def preprocessing(input_doc, output_path):
     # {word: [list of synonyms]}
     synonym_dict = {}
     for word in wordset:
-        syns = get_synonyms_nltk(word)
+        syns = pf.get_synonyms_nltk(word)
         valid_syns = [syn for syn in syns if syn in wordset and syn != word]
         synonym_dict[word] = valid_syns
 
@@ -65,19 +65,25 @@ def preprocessing(input_doc, output_path):
         for word2 in synonym_dict.get(word, []):
             edges.append([node_dict[word][0], node_dict[word2][0], "SYNONYM_OF"])
 
-    with open(output_path + "nodes.csv", mode = "w", newline = "") as file:
+    with open(os.path.join(output_path, "nodes.csv"), mode = "w", newline = "") as file:
         writer = csv.writer(file)
         for word in node_dict:
             writer.writerow(node_dict[word])
 
-    with open(output_path + "edges.csv", mode = "w", newline = "") as file:
+    with open(os.path.join(output_path, "edges.csv"), mode = "w", newline = "") as file:
         writer = csv.writer(file)
         writer.writerows(edges)
 
 def __init__(input_path, output_path):
     # Do something and call other functions
-    print("This is a placeholder for the __init__ function. Please implement the logic here.")
+    print("The __init__ function was called.")
     preprocessing(input_path, output_path)
+
+if __name__ == "__main__":
+    # Example usage
+    input_doc = "../contents/input/input.docx"
+    output_path = "../contents/output/"
+    __init__(input_doc, output_path)
 
 
 # --- Old code ---

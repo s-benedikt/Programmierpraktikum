@@ -94,8 +94,9 @@ def get_synonyms_nltk(word):
     synsets = wn.synsets(word)
     lemmas = set()
     for syn in synsets:
-        for lemma in syn.lemmas():
-            name = lemma.name().replace("_", " ")
-            if name.lower() != word.lower():
-                lemmas.add(name)
+        if syn is not None:
+            for lemma in syn.lemmas():
+                name = lemma.name().replace("_", " ")
+                if name.lower() != word.lower():
+                    lemmas.add(name)
     return sorted(lemmas)
