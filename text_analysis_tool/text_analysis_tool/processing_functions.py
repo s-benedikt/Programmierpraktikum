@@ -6,7 +6,10 @@ from collections import Counter
 from nltk.sentiment.vader import SentimentIntensityAnalyzer
 from collections import defaultdict
 from nltk.corpus import wordnet as wn
-
+from textblob import TextBlob
+import spacy
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+import numpy as np
 nlp = spacy.load("en_core_web_sm")
 
 def clean(tokens):
@@ -35,29 +38,46 @@ def split_sentences(text):
     sentences = list(text.sents)
     return sentences
 
-def sentiment_analysis(sentences, wordset, clean_sentences):
-    """determines sentiment of every word of wordset by analyzing sentence sentiments; each word has 3 values (pos, neu, neg)"""
-    analyzer = SentimentIntensityAnalyzer()
-    sentiments = []
-    for sent in sentences:
-        sentence = " ".join([token.text for token in sent])
-        sentiment_dict = analyzer.polarity_scores(sentence)
-        sentiments.append([sentiment_dict["pos"], sentiment_dict["neu"], sentiment_dict["neg"]])
-    temp_word_dict = {}
-    for word in wordset:
-        temp_word_dict[word] = [sentiments[sent] for sent in range(0, len(clean_sentences)) if word in clean_sentences[sent]]
-    word_dict = {}
-    for word in temp_word_dict:
-        sum_pos = 0
-        sum_neu = 0
-        sum_neg = 0
-        for con in temp_word_dict[word]:
-            sum_pos += con[0]
-            sum_neu += con[1]
-            sum_neg += con[2]
-        word_dict[word] = [round(sum_pos/len(temp_word_dict[word]), 3), round(sum_neu/len(temp_word_dict[word]), 3), round(sum_neg/len(temp_word_dict[word]), 3)]
-    return word_dict
 
+
+def sentiment_analysis(sentences, wordset, clean_sentences):
+    """
+    Enhanced sentiment analysis for academic texts using ensemble methods
+    Returns: dictionary {word: [polarity, subjectivity, normalized_score]}
+    """
+    nlp = spacy.load("en_core_web_sm")
+    analyzer = SentimentIntensityAnalyzer()
+    sentiment_dict = defaultdict(list)
+    
+    for sent, clean_sent in zip(sentences, clean_sentences):
+        # TextBlob analysis
+        tb = TextBlob(sent.text)
+        
+        # VADER analysis
+        vs = analyzer.polarity_scores(sent.text)
+        
+        # SpaCy dependency parsing for context
+        doc = nlp(sent.text)
+        negation = any(token.dep_ == "neg" for token in doc)
+        
+        # Combine scores with weighting
+        combined_score = 0.4*vs['compound'] + 0.3*tb.sentiment.polarity
+        
+        # Adjust for academic context
+        if negation:
+            combined_score *= -0.8
+            
+        # Normalize for academic text (less extreme scores)
+        normalized_score = np.tanh(combined_score * 0.6)
+        
+        # Store for each word
+        for word in set(clean_sent):
+            if word in wordset:
+                sentiment_dict[word].append(normalized_score)
+    
+    # Average scores per word
+    return {word: np.mean(scores) if scores else 0 
+            for word, scores in sentiment_dict.items()}
 def sentence_analysis(clean_sentences, wordset, threshold):
     """determines how often words occur in the same sentence together"""
     count_dict = {(x,y): 0 for x in wordset for y in wordset}
@@ -90,7 +110,7 @@ def label_mapping(doc, wordset):
 #todo: def synonym_analysis; def label_mapping
 
 def get_synonyms_nltk(word):
-    """Gibt eindeutige WordNet‑Synonyme für ein Wort zurück."""
+    """Gibt eindeutige WordNet-Synonyme für ein Wort zurück."""
     synsets = wn.synsets(word)
     lemmas = set()
     for syn in synsets:

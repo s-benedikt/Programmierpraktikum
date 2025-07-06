@@ -47,27 +47,27 @@ def bulk_import(
         print("Import failed with error:")
         print(e.stderr)
         return False
-# if __name__ == "__main__":
+if __name__ == "__main__":
 
-#     db_id = "dbms-29c5ddff-0a94-4fa7-b93d-bcfef8adb96c"
-#     neo4j_dir = "/Users/benedikt/Library/Application Support/Neo4j Desktop/Application/relate-data/dbmss/"
-#     current_dir = os.path.dirname(os.path.abspath(__file__))
+    db_id = "dbms-29c5ddff-0a94-4fa7-b93d-bcfef8adb96c"
+    neo4j_dir = "/Users/benedikt/Library/Application Support/Neo4j Desktop/Application/relate-data/dbmss/"
+    current_dir = os.path.dirname(os.path.abspath(__file__))
 
-#     # Get absolute paths for your CSV files
-#     nodes_path = os.path.normpath(os.path.join(current_dir, "../contents/output/graph_nodes.csv"))
-#     relationships_path = os.path.normpath(os.path.join(current_dir, "../contents/output/graph_edges.csv"))
+    # Get absolute paths for your CSV files
+    nodes_path = os.path.normpath(os.path.join(current_dir, "../contents/output/nodes.csv"))
+    relationships_path = os.path.normpath(os.path.join(current_dir, "../contents/output/edges.csv"))
 
-#     config = {
-#         "neo4j_admin_path": os.path.join(neo4j_dir, db_id, "bin/neo4j-admin"),
-#         "database_name": "neo4j",
-#         "nodes_files": [nodes_path],  # Keep as list but with proper path
-#         "relationships_files": [relationships_path],
-#         "neo4j_home": os.path.join(neo4j_dir, db_id)
-#     }
-#     bulk_import(
-#         neo4j_admin_path=config["neo4j_admin_path"],
-#         database_name=config["database_name"],
-#         nodes_files=config["nodes_files"],
-#         relationships_files=config["relationships_files"],
-#         neo4j_home=config["neo4j_home"]
-#     )
+    config = {
+        "neo4j_admin_path": os.path.join(neo4j_dir, db_id, "bin/neo4j-admin"),
+        "database_name": "neo4j",
+        "nodes_files": [nodes_path],  # Keep as list but with proper path
+        "relationships_files": [relationships_path],
+        "neo4j_home": os.path.join(neo4j_dir, db_id)
+    }
+    bulk_import(
+        neo4j_admin_path=config["neo4j_admin_path"],
+        database_name=config["database_name"],
+        nodes_files=config["nodes_files"],
+        relationships_files=config["relationships_files"],
+        neo4j_home=config["neo4j_home"]
+    )

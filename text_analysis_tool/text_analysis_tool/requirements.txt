@@ -11,3 +11,5 @@ nltk
 py2neo
 PyQt5
 docx2txt
+textblob
+vaderSentiment
