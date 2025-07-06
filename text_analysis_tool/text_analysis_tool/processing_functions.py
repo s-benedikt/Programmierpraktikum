@@ -21,12 +21,12 @@ def clean(tokens):
             if not token.is_punct:
                 #this function is designed to clean seperate sentences, so removing . is not a problem
                 if not token.text.isspace(): #removes tabs and newlines
-                    cleaned.append(token) #lowercase for simpler text analysis
+                    cleaned.append(token)
     return cleaned
 
 def lemmatize(tokens):
     """takes list of tokens, returns list of lemmatized strings(words)"""
-    lemmaed = [token.lemma_ for token in tokens]
+    lemmaed = [token.lemma_.lower() for token in tokens]
     return lemmaed
 
 def count(words):
@@ -107,7 +107,6 @@ def label_mapping(doc, wordset):
             pos_labels[lemma] = "X"
     return pos_labels
 
-#todo: def synonym_analysis; def label_mapping
 
 def get_synonyms_nltk(word):
     """Gibt eindeutige WordNet-Synonyme für ein Wort zurück."""
