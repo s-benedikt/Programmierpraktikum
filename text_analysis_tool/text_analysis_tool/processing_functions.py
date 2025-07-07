@@ -61,7 +61,7 @@ def sentiment_analysis(sentences, wordset, clean_sentences):
         negation = any(token.dep_ == "neg" for token in doc)
         
         # Combine scores with weighting
-        combined_score = 0.4*vs['compound'] + 0.3*tb.sentiment.polarity
+        combined_score = 0.4*vs['compound'] + 0.3*tb.sentiment.polarity # type: ignore
         
         # Adjust for academic context
         if negation:
