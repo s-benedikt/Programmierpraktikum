@@ -13,3 +13,4 @@ PyQt5
 docx2txt
 textblob
 vaderSentiment
+pytest

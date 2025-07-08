@@ -25,6 +25,14 @@ from PyQt5.QtCore import Qt as QtCoreQt
 from PyQt5.QtGui import QFont
 from PyQt5.QtCore import QTimer
 
+import sys
+from PyQt5.QtWidgets import QApplication
+
+# Ensure a QApplication exists before any QWidget is created (important for testing and headless environments)
+app = QApplication.instance()
+if app is None:
+    app = QApplication(sys.argv)
+    
 QApplication.setAttribute(QtCoreQt.AA_EnableHighDpiScaling, True) # type: ignore            # Set high DPI scaling for better appearance on high-resolution displays
 QApplication.setAttribute(QtCoreQt.AA_UseHighDpiPixmaps, True) # type: ignore               # Use high DPI pixmaps for better appearance on high-resolution displays
 from PyQt5.QtCore import QThread, pyqtSignal

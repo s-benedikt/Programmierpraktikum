@@ -68,6 +68,10 @@ def bulk_import(
         print("Import failed with error:")
         print(e.stderr)
         return False
+    except Exception as e:
+        print("Unexpected error during import:")
+        print(str(e))
+        return False
 if __name__ == "__main__":
     '''
         Main entry point for the script.
