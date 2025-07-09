@@ -13,7 +13,11 @@ import numpy as np
 nlp = spacy.load("en_core_web_sm")
 
 def clean(tokens):
-    """cleans text, returns list of tokens"""
+    """
+    cleans text, removes stop words and punctuation as well as whitespace
+    input: list of tokens
+    output: cleaned list of tokens with each token being a word
+    """
     cleaned = []
     for token in tokens:
         if not token.is_stop:
@@ -25,25 +29,38 @@ def clean(tokens):
     return cleaned
 
 def lemmatize(tokens):
-    """takes list of tokens, returns list of lemmatized strings(words)"""
+    """
+    reduces each word to its root word
+    input: list of tokens with each token being a word
+    output:" list of lemmatized lowercased strings
+    """
     lemmaed = [token.lemma_.lower() for token in tokens]
+    # .lemma_ is a predefined spacy funtion, reducing words to their root words
+    # this is useful so e.g. words and their respective plurals are not seen as different words
     return lemmaed
 
 def count(words):
-    """words is list of cleaned and lemmatized strings, counts word occurences"""
+    """
+    counts word occurences
+    input: list of cleaned and lemmatized strings
+    output: dictionary with key being a word and its value the amount of occurences
+    """
     return dict(Counter(words))
 
 def split_sentences(text):
-    """text is a spacy doc object, function splits text into sentences for further use"""
+    """
+    splits text into sentences for further use
+    input: spacy doc
+    output: list of spacy sentence objects
+    """
     sentences = list(text.sents)
     return sentences
-
 
 
 def sentiment_analysis(sentences, wordset, clean_sentences):
     """
     Enhanced sentiment analysis for academic texts using ensemble methods
-    Returns: dictionary {word: [polarity, subjectivity, normalized_score]}
+    output: dictionary {word: [polarity, subjectivity, normalized_score]}
     """
     nlp = spacy.load("en_core_web_sm")
     analyzer = SentimentIntensityAnalyzer()
@@ -78,14 +95,29 @@ def sentiment_analysis(sentences, wordset, clean_sentences):
     # Average scores per word
     return {word: np.mean(scores) if scores else 0 
             for word, scores in sentiment_dict.items()}
+
+
 def sentence_analysis(clean_sentences, wordset, threshold):
-    """determines how often words occur in the same sentence together"""
+    #TODO: (isa) adjust function so amount of co_occurences will be returned as well, adjusting threshold
+    """
+    determines how often words occur in the same sentence together
+    input: list of cleaned sentences, set of words occuring in the text
+    output: (for now) dictionary with key being each word of the wordset and value being a list of words
+    """
+    # initialize all counts to zero
     count_dict = {(x,y): 0 for x in wordset for y in wordset}
+
+    # go through each sentence
     for sentence in clean_sentences:
+
+        # go through each pair of words in current sentence
         words_in_sentence = set(sentence)
         for x in words_in_sentence:
             for y in words_in_sentence:
-                count_dict[(x,y)] += 1
+
+                # increase counter for current pair of words (as long as the words are not the same)
+                if x != y:
+                    count_dict[(x,y)] += 1
     analysis_dict = {x: [y for y in wordset if count_dict[(x,y)] >= threshold] for x in wordset}
     return analysis_dict
 
