@@ -26,11 +26,13 @@ def preprocessing(input_doc, output_path):
     nlp.max_length = 1300000
     doc = nlp(text)
     
+    # Prepare word set and sentence list
     clean_text = pf.lemmatize(pf.clean(doc))
     wordset = set(clean_text)
     sentences = pf.split_sentences(doc)
     clean_sentences = [pf.lemmatize(pf.clean(sent)) for sent in sentences]
     
+    # Sentiment and sentence analysis
     node_dict = {}
     id = 0
     count_dict = pf.count(clean_text)
@@ -69,15 +71,15 @@ def preprocessing(input_doc, output_path):
         ])
         id += 1
 
-    # Prepare edges (unchanged)
+    # Prepare edges
     edges = []
     for word in wordset:
         # Co-Occurrence edges
-        for word2 in sentence_dict[word]:
-            edges.append([node_dict[word][0], node_dict[word2][0], "CO_OCCURRENCE"])
+        for word2, weight in sentence_dict[word]:
+            edges.append([node_dict[word][0], node_dict[word2][0], weight, "CO_OCCURRENCE"])
         # Synonym edges
         for word2 in synonym_dict.get(word, []):
-            edges.append([node_dict[word][0], node_dict[word2][0], "SYNONYM_OF"])
+            edges.append([node_dict[word][0], node_dict[word2][0], 1, "SYNONYM_OF"])
 
     # Write nodes.csv with updated header
     with open(os.path.join(output_path, "nodes.csv"), mode="w", newline="", encoding='utf-8') as file:
@@ -89,7 +91,7 @@ def preprocessing(input_doc, output_path):
     # Write edges.csv (unchanged)
     with open(os.path.join(output_path, "edges.csv"), mode="w", newline="", encoding='utf-8') as file:
         writer = csv.writer(file)
-        writer.writerow([":START_ID", ":END_ID", ":TYPE"])
+        writer.writerow([":START_ID", ":END_ID", "weight", ":TYPE"])
         writer.writerows(edges)
 
 def __init__(input_path, output_path):
