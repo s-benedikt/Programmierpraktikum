@@ -1,4 +1,4 @@
-:ID,text,type,chapter,preprocessed,:LABEL,count,sentiment
+:ID,text,type,chapter,preprocessed,:LABEL,count,sentiment, location
 0,russian,ADJ,,,ADJ,428,0.02492261836149015
 1,aggression,NOUN,,,NOUN,44,-0.019536655065459
 2,403,NUM,,,NUM,1,0.3013611081322907
