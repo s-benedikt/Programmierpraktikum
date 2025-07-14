@@ -26,11 +26,17 @@ def preprocessing(input_doc, output_path):
     nlp.max_length = 1300000
     doc = nlp(text)
     
-    # Prepare word set and sentence list
+    # Prepare word set and sentence list, track word in sentences
     clean_text = pf.lemmatize(pf.clean(doc))
     wordset = set(clean_text)
+    location_dict = {w: [] for w in wordset}
     sentences = pf.split_sentences(doc)
-    clean_sentences = [pf.lemmatize(pf.clean(sent)) for sent in sentences]
+    clean_sentences = []
+    for idx, sent in enumerate(sentences): 
+        lem = pf.lemmatize(pf.clean(sent))
+        clean_sentences.append(lem)
+        for w in set(lem): 
+            location_dict[w].append(idx)
     
     # Sentiment and sentence analysis
     node_dict = {}
@@ -67,7 +73,8 @@ def preprocessing(input_doc, output_path):
             "",                     # preprocessed
             pos_labels.get(word, "Other"), # :LABEL (intentionally same as "type" for downstream processing compatibility)
             count_dict[word],       # count
-            sentiment_dict[word]    # sentiment
+            sentiment_dict[word],   # sentiment
+            ";".join(map(str, location_dict[word])) # location: ;-separated sentence index
         ])
         id += 1
 
@@ -75,23 +82,29 @@ def preprocessing(input_doc, output_path):
     edges = []
     for word in wordset:
         # Co-Occurrence edges
-        for word2, weight in sentence_dict[word]:
-            edges.append([node_dict[word][0], node_dict[word2][0], weight, "CO_OCCURRENCE"])
+        for entry in sentence_dict[word]: 
+            if not isinstance(entry, (list, tuple)):
+                word2 = entry
+                weight = 1 
+            else: 
+                word2 = entry[0]
+                weight = entry[1] if len(entry) > 1 else 1
+            edges.append([node_dict[word][0], node_dict[word2][0], "CO_OCCURRENCE", weight])
         # Synonym edges
         for word2 in synonym_dict.get(word, []):
-            edges.append([node_dict[word][0], node_dict[word2][0], 1, "SYNONYM_OF"])
+            edges.append([node_dict[word][0], node_dict[word2][0], "SYNONYM_OF", 1])
 
     # Write nodes.csv with updated header
     with open(os.path.join(output_path, "nodes.csv"), mode="w", newline="", encoding='utf-8') as file:
         writer = csv.writer(file)
         # Updated header with additional columns
-        writer.writerow([":ID", "text", "type", "chapter", "preprocessed", ":LABEL", "count", "sentiment"])
+        writer.writerow([":ID", "text", "type", "chapter", "preprocessed", ":LABEL", "count", "sentiment", "location"])
         writer.writerows(nodes)
 
     # Write edges.csv (unchanged)
     with open(os.path.join(output_path, "edges.csv"), mode="w", newline="", encoding='utf-8') as file:
         writer = csv.writer(file)
-        writer.writerow([":START_ID", ":END_ID", "weight", ":TYPE"])
+        writer.writerow([":START_ID", ":END_ID", ":TYPE", "weight"])
         writer.writerows(edges)
 
 def __init__(input_path, output_path):
