@@ -1,0 +1,36 @@
+@startuml text_analysis_tool_main
+
+!theme plain
+
+class Main {
+  ..
+  + process_all(directory: str, input_file: str)
+  + main()
+  ..
+}
+
+class "process_all()" as process_all_logic {
+  + Validates input paths
+  + Copies input file
+  + Calls preprocessing
+  + Triggers bulk import
+}
+
+class "main()" as main_logic {
+  + Launches GUI (DirectoryBrowser)
+  + Starts Worker thread
+  + Handles success/error signals
+}
+
+Main --> process_all_logic : uses
+Main --> main_logic : uses
+Main --> DirectoryBrowser : launches
+Main --> Worker : creates
+
+note right of Main
+  <<Entry Point>>
+  Coordinates GUI, preprocessing,
+  and Neo4j bulk import.
+end note
+
+@enduml

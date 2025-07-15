@@ -1,0 +1,86 @@
+@startuml text_analysis_tool_interface
+
+' ===== SETTINGS =====
+hide circle
+skinparam class {
+    BackgroundColor #f9f9f9
+    BorderColor #333
+    ArrowColor #555
+    FontSize 13
+}
+
+' ===== CLASSES =====
+
+class DirectoryBrowser {
+  - path_edit: DragDropLineEdit
+  - browse_button: QPushButton
+  - input_file_edit: DragDropLineEdit
+  - input_file_browse_button: QPushButton
+  - quit_button: QPushButton
+  - run_button: QPushButton
+  - selected_directory: str
+  - input_dir: str
+  - accepted: bool
+  --
+  + __init__()
+  + browse_directory(target_edit: DragDropLineEdit)
+  + accept()
+  + reject()
+}
+
+class DragDropLineEdit {
+  + __init__(*args, **kwargs)
+  + dragEnterEvent(event: QDragEnterEvent)
+  + dragMoveEvent(event: QDragMoveEvent)
+  + dropEvent(event: QDropEvent)
+}
+
+class ProgressWindow {
+  - was_cancelled: bool
+  - label: QLabel
+  - progress: QProgressBar
+  - cancel_button: QPushButton
+  --
+  + __init__(message: str = "Processing...", parent: QWidget = None)
+  + cancel()
+}
+
+class Worker {
+  - directory: str
+  - input_file: str
+  - process_func: Callable
+  --
+  + __init__(directory: str, input_file: str, process_func: Callable)
+  + run()
+  --
+  .. Signals ..
+  + finished()
+  + error(str)
+}
+
+' ===== INHERITANCE =====
+Worker --|> QThread
+DragDropLineEdit --|> QLineEdit
+ProgressWindow --|> QDialog
+DirectoryBrowser --|> QMainWindow
+
+' ===== RELATIONSHIPS =====
+DirectoryBrowser "1" *-- "1" DragDropLineEdit
+DirectoryBrowser "1" *-- "1" QPushButton
+ProgressWindow "1" *-- "1" QProgressBar
+ProgressWindow "1" *-- "1" QPushButton
+
+' ===== NOTES =====
+note top of DirectoryBrowser
+  <<PyQt5 Window>>
+  Handles directory/file selection
+  and user input validation.
+end note
+
+note right of Worker
+  <<QThread>>
+  Runs processing in background
+  to avoid UI freezing.
+end note
+
+@enduml

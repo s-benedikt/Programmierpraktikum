@@ -1,0 +1,29 @@
+@startuml bulk_import_tool
+
+class BulkImportTool {
+  + bulk_import(
+    neo4j_admin_path: str,
+    database_name: str,
+    nodes_files: list[str],
+    relationships_files: list[str],
+    neo4j_home: str
+  ) -> bool
+  ..
+}
+
+class "bulk_import()" as import_logic {
+  + Builds neo4j-admin command
+  + Handles subprocess execution
+  + Returns success/failure
+}
+
+BulkImportTool --> import_logic : implements
+BulkImportTool --> subprocess : calls
+
+note top of BulkImportTool
+  <<Neo4j Integration>>
+  Wraps neo4j-admin import
+  with error handling.
+end note
+
+@enduml

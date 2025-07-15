@@ -1,0 +1,29 @@
+
+text_analysis_tool/
+├── contents/
+│   ├── input
+│   │   └── input.docx
+│   └── output
+│       ├── nodes.csv
+│       └── edges.csv
+└── text_analysis_tool/
+    ├── __init__.py
+    ├── bulk_import_tool.py
+    ├── interface.py
+    ├── main.py
+    ├── preprocessing.py
+    ├── processing_functions.py
+    ├── requirements.txt
+    ├── test_bulk_import_tool.py
+    ├── test_interface.py
+    ├── test_preprocessing.py
+    ├── test_preprocessing_functions.py
+    ├── test_main.py
+    └── tests.py
+
+
+
+
+
+
+
