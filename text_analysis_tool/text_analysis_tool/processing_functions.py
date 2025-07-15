@@ -20,12 +20,15 @@ def clean(tokens):
     """
     cleaned = []
     for token in tokens:
+        # spacy has predefined stopwords in english, one can add custom ones
         if not token.is_stop:
-            #spacy has predefined stopwords in english, one can add custom ones
+            # this function is designed to clean seperate sentences, so removing . is not a problem
             if not token.is_punct:
-                #this function is designed to clean seperate sentences, so removing . is not a problem
-                if not token.text.isspace(): #removes tabs and newlines
-                    cleaned.append(token)
+                # removes tabs and newlines
+                if not token.text.isspace():
+                    # removes short words
+                    if len(token.text) >= 2:
+                        cleaned.append(token)
     return cleaned
 
 def lemmatize(tokens):
@@ -102,7 +105,8 @@ def sentence_analysis(clean_sentences, wordset, threshold):
     """
     determines how often words occur in the same sentence together
     input: list of cleaned sentences, set of words occuring in the text
-    output: (for now) dictionary with key being each word of the wordset and value being a list of words
+    output: dictionary with key being each word of the wordset and value being a list of 
+            tuples with words and the number of co_occurrences
     """
     # initialize all counts to zero
     count_dict = {(x,y): 0 for x in wordset for y in wordset}
@@ -118,7 +122,7 @@ def sentence_analysis(clean_sentences, wordset, threshold):
                 # increase counter for current pair of words (as long as the words are not the same)
                 if x != y:
                     count_dict[(x,y)] += 1
-    analysis_dict = {x: [y for y in wordset if count_dict[(x,y)] >= threshold] for x in wordset}
+    analysis_dict = {x: [(y, count_dict[(x,y)]) for y in wordset if count_dict[(x,y)] >= threshold] for x in wordset}
     return analysis_dict
 
 def label_mapping(doc, wordset):
