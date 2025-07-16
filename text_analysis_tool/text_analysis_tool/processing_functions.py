@@ -99,7 +99,17 @@ def sentiment_analysis(sentences, wordset, clean_sentences):
     return {word: np.mean(scores) if scores else 0 
             for word, scores in sentiment_dict.items()}
 
-
+""" Determines how often words occur together in the same sentence
+and returns for each word a list of (other_word, count) tuple where count >= threshold.
+Iterates over each sentence's token list, removes duplicate tokens in the same sentence, 
+conversion to list (again) to index by position 
+increment count for both directions to make lookups later simpler when treating undirected co-occurrences
+Args:
+    clean_sentences (List[List[str]]): Each sentence as a list of lemmatized tokens.
+    wordset (Set[str]): The set of all unique tokens in the document.
+    threshold (int): Minimum co‑occurrence count to include a pair
+Returns:
+    dict: Mapping (word1, word2) → co‑occurrence count. """
 def sentence_analysis(clean_sentences, wordset, threshold):
     #TODO: (isa) adjust function so amount of co_occurences will be returned as well, adjusting threshold
     """
@@ -108,7 +118,7 @@ def sentence_analysis(clean_sentences, wordset, threshold):
     output: dictionary with key being each word of the wordset and value being a list of 
             tuples with words and the number of co_occurrences
     """
-    # initialize all counts to zero
+    # initialise all counts to zero
     #count_dict = {(x,y): 0 for x in wordset for y in wordset}
     count_dict = defaultdict(int)
 
@@ -137,40 +147,50 @@ def sentence_analysis(clean_sentences, wordset, threshold):
         pairs = []
         for y in wordset:
             if x == y: 
-                continue
-            count = count_dict.get((x,y), 0)
+                continue    # skip pairing a word with itself
+            count = count_dict.get((x,y), 0)    # Retrieve count, default 0 if pair never occurred
             if count >= threshold:
                 pairs.append((y, count))
         analysis_dict[x] = pairs
     return analysis_dict
 
-def label_mapping(doc, wordset):
-    lemma_pos = defaultdict(list)
+''' Assigns each lemma in wordset its most frequent Part‑Of‑Speech tag based on the tokens in the SpaCy Doc.
+Args:
+    doc (spacy.tokens.Doc): Parsed document with token attributes.
+    wordset (Set[str]): Set of lemmatized, lowercase words to label.
+Returns:
+    Dict[str, str]: Mapping lemma → POS tag (e.g., "NOUN", "VERB"). '''
+def label_mapping(doc, wordset):    # 1) for each lemma: collect all POS tags
+    lemma_pos = defaultdict(list)   # starts each new key with an empty list
     for token in doc:
         if not token.is_punct and not token.is_space:
             lemma = token.lemma_.lower()
-            if lemma in wordset:
+            if lemma in wordset:        # only lemmas from "wordset"
                 lemma_pos[lemma].append(token.pos_)
     
-    pos_labels = {}
+    pos_labels = {}                 # 2) reduce each lemma's list of tags to its single most common tag
     for lemma, tags in lemma_pos.items():
         if tags:
-            pos_counter = Counter(tags)
-            most_common = pos_counter.most_common(1)[0][0]
+            pos_counter = Counter(tags)         # count frequencies of each POS tag in tags list
+            most_common = pos_counter.most_common(1)[0][0]      # most_common(1) returns [(tag, count)]; takes most common tag
             pos_labels[lemma] = most_common
         else:
-            pos_labels[lemma] = "X"
+            pos_labels[lemma] = "X"         # if no tag assigned, assign "X" as default fallback
     return pos_labels
 
-
+'''Returns a list of unique WordNet synonyms for a given word
+Args:
+    word (str): Target word (case-insensitive).
+Returns:
+    List[str]: Alphabetically sorted list of synonyms (without the original word) '''
 def get_synonyms_nltk(word):
     """Gibt eindeutige WordNet-Synonyme für ein Wort zurück."""
-    synsets = wn.synsets(word)
-    lemmas = set()
+    synsets = wn.synsets(word)      # retrieve all synsets (sense clusters) for "word" from WordNet (NLTK Corpus)
+    lemmas = set()                  # set to collect synonyms (to avoid duplicates)
     for syn in synsets:
         if syn is not None:
-            for lemma in syn.lemmas():
+            for lemma in syn.lemmas():      # for each synset: iterate through its lemma objects
                 name = lemma.name().replace("_", " ")
-                if name.lower() != word.lower():
+                if name.lower() != word.lower():        # exclude original word 
                     lemmas.add(name)
-    return sorted(lemmas)
+    return sorted(lemmas)           # returns a sorted list of the collected synonyms
