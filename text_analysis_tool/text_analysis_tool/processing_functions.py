@@ -154,13 +154,14 @@ def sentence_analysis(clean_sentences, wordset, threshold):
         analysis_dict[x] = pairs
     return analysis_dict
 
-''' Assigns each lemma in wordset its most frequent Part‑Of‑Speech tag based on the tokens in the SpaCy Doc.
-Args:
-    doc (spacy.tokens.Doc): Parsed document with token attributes.
-    wordset (Set[str]): Set of lemmatized, lowercase words to label.
-Returns:
-    Dict[str, str]: Mapping lemma → POS tag (e.g., "NOUN", "VERB"). '''
+
 def label_mapping(doc, wordset):    # 1) for each lemma: collect all POS tags
+    """ Assigns each lemma in wordset its most frequent Part‑Of‑Speech tag based on the tokens in the SpaCy Doc.
+    Args:
+        doc (spacy.tokens.Doc): Parsed document with token attributes.
+        wordset (Set[str]): Set of lemmatized, lowercase words to label.
+    Returns:
+        Dict[str, str]: Mapping lemma → POS tag (e.g., "NOUN", "VERB"). """
     lemma_pos = defaultdict(list)   # starts each new key with an empty list
     for token in doc:
         if not token.is_punct and not token.is_space:
@@ -178,13 +179,13 @@ def label_mapping(doc, wordset):    # 1) for each lemma: collect all POS tags
             pos_labels[lemma] = "X"         # if no tag assigned, assign "X" as default fallback
     return pos_labels
 
-'''Returns a list of unique WordNet synonyms for a given word
-Args:
-    word (str): Target word (case-insensitive).
-Returns:
-    List[str]: Alphabetically sorted list of synonyms (without the original word) '''
+
 def get_synonyms_nltk(word):
-    """Gibt eindeutige WordNet-Synonyme für ein Wort zurück."""
+    """Returns a list of unique WordNet synonyms for a given word
+    Args:
+        word (str): Target word (case-insensitive).
+    Returns:
+        List[str]: Alphabetically sorted list of synonyms (without the original word) """
     synsets = wn.synsets(word)      # retrieve all synsets (sense clusters) for "word" from WordNet (NLTK Corpus)
     lemmas = set()                  # set to collect synonyms (to avoid duplicates)
     for syn in synsets:
