@@ -46,7 +46,12 @@ def preprocessing(input_doc, output_path):
     sentence_dict = pf.sentence_analysis(clean_sentences, wordset, 10) #test tomorrow! else 1
     pos_labels = pf.label_mapping(doc, wordset)   
     
-    # Synonym analysis
+    ''' Synonym analysis: 
+    First: Initializes an empty dictionary for storing the synonyms for each word from wordset (cleaned text)
+    Loops through each word in the given set "wordset" and gets a list of synonyms for a word using a function from processing_functions.py module
+    valid_syns: Filter the synonyms i.e. they have to be present in "wordset" + exclude the word itself
+    Finally: Stores the filtered list of synonyms in dictionary under the current word
+    key: word from wordset; value: list of its synonyms (NLTK based, but must also appear in wordset, excluding self-matching)'''
     synonym_dict = {}
     for word in wordset:
         syns = pf.get_synonyms_nltk(word)
@@ -78,7 +83,15 @@ def preprocessing(input_doc, output_path):
         ])
         id += 1
 
-    # Prepare edges
+    ''' Prepares edges for graph database neo4j 
+    Initialises an empty list to collect edges between word nodes based on co-occurrence in a sentence 
+    Iterates over each word in the given set of words "sentence_dict"
+    In this loop if the co-occurrence is stored as a tuple:
+    case a (standard): tuple contains: other word, weight
+    case b (elif): tuple has 3 or more items - only first two will be used, rest is ignored
+    case c (else): malformed or empty tuples are skipped 
+    weight (on edge CO_OCCURRENCE): represents how often two connected words appear together in the same sentence
+    i.e. higher weight indicates stronger association of two words in the text '''
     edges = []
     for word in wordset:
         # Co-Occurrence edges
@@ -93,13 +106,24 @@ def preprocessing(input_doc, output_path):
                     # Skip malformed tuples
                     continue
             else:
-                # Handle non-tuple entries
+                # Handle non-tuple entries (likely )
                 word2 = co_occurrence
                 weight = 1
-            edges.append([node_dict[word][0], node_dict[word2][0], weight, "CO_OCCURRENCE"])
-        # Synonym edges
+            edges.append([
+                node_dict[word][0],     # source node ID
+                node_dict[word2][0],    # target node ID
+                weight,                 # weight of the co-occurrence ()
+                "CO_OCCURRENCE"])       # label / type of the edge (relationship)
+        
+        ''' Synonym edges: 
+        synonym_dict[word] is a list of words that are synonyms of "word" (also appear in the text)
+        Creates an edge [source_id, target_id, weight, type] for each synonym pair.'''
         for word2 in synonym_dict.get(word, []):
-            edges.append([node_dict[word][0], node_dict[word2][0], 1, "SYNONYM_OF"])
+            edges.append([
+                node_dict[word][0],     # :START_ID - unique numeric ID of the source word node
+                node_dict[word2][0],    # :END_ID - unique numeric ID of the target (synonym) node
+                1,                      # weight - assign default weight 1 to synonym links
+                "SYNONYM_OF"])          # relationship type label, indicates synonym relationship
 
     # Write nodes.csv with updated header
     with open(os.path.join(output_path, "nodes.csv"), mode="w", newline="", encoding='utf-8') as file:
