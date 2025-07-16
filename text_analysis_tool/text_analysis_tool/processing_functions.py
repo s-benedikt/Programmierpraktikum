@@ -62,7 +62,7 @@ def split_sentences(text):
 
 def sentiment_analysis(sentences, wordset, clean_sentences):
     """
-    Enhanced sentiment analysis for academic texts using ensemble methods
+    Enhanced sentiment analysis for texts using ensemble methods
     output: dictionary {word: [polarity, subjectivity, normalized_score]}
     """
     nlp = spacy.load("en_core_web_sm")
@@ -87,7 +87,7 @@ def sentiment_analysis(sentences, wordset, clean_sentences):
         if negation:
             combined_score *= -0.8
             
-        # Normalize for academic text (less extreme scores)
+        # Normalize for academic text type (less extreme scores)
         normalized_score = np.tanh(combined_score * 0.6)
         
         # Store for each word
@@ -109,20 +109,39 @@ def sentence_analysis(clean_sentences, wordset, threshold):
             tuples with words and the number of co_occurrences
     """
     # initialize all counts to zero
-    count_dict = {(x,y): 0 for x in wordset for y in wordset}
+    #count_dict = {(x,y): 0 for x in wordset for y in wordset}
+    count_dict = defaultdict(int)
 
     # go through each sentence
     for sentence in clean_sentences:
 
         # go through each pair of words in current sentence
         words_in_sentence = set(sentence)
-        for x in words_in_sentence:
-            for y in words_in_sentence:
+        word_list = list(words_in_sentence)
+        for i in range(len(word_list)): 
+            for j in range(len(word_list)): 
+                x = word_list[i]
+                y = word_list[j]
+                count_dict[(x,y)] += 1
+                count_dict[(y,x)] += 1
+        
+        
+        #for x in words_in_sentence:
+            #for y in words_in_sentence:
 
                 # increase counter for current pair of words (as long as the words are not the same)
-                if x != y:
-                    count_dict[(x,y)] += 1
-    analysis_dict = {x: [(y, count_dict[(x,y)]) for y in wordset if count_dict[(x,y)] >= threshold] for x in wordset}
+                #if x != y:
+                    #count_dict[(x,y)] += 1
+    #analysis_dict = {x: [(y, count_dict[(x,y)]) for y in wordset if count_dict[(x,y)] >= threshold] for x in wordset}
+    for x in wordset:
+        pairs = []
+        for y in wordset:
+            if x == y: 
+                continue
+            count = count_dict.get((x,y), 0)
+            if count >= threshold:
+                pairs.append((y, count))
+        analysis_dict[x] = pairs
     return analysis_dict
 
 def label_mapping(doc, wordset):

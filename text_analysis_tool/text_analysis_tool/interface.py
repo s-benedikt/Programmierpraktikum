@@ -87,7 +87,8 @@ class Worker(QThread):
             self.process_func(self.directory, self.input_file)
             self.finished.emit()
         except Exception as e:                                      # If an error occurs, emit the error signal     
-            self.error.emit(str(e))
+            #self.error.emit(str(e))
+            self.error.emit(traceback.format_exc())
 class DragDropLineEdit(QLineEdit):
     '''
     A custom QLineEdit that supports drag-and-drop functionality.

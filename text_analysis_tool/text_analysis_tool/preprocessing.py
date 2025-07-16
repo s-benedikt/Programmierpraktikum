@@ -43,7 +43,7 @@ def preprocessing(input_doc, output_path):
     id = 0
     count_dict = pf.count(clean_text)
     sentiment_dict = pf.sentiment_analysis(sentences, wordset, clean_sentences)
-    sentence_dict = pf.sentence_analysis(clean_sentences, wordset, 10)
+    sentence_dict = pf.sentence_analysis(clean_sentences, wordset, 10) #test tomorrow! else 1
     pos_labels = pf.label_mapping(doc, wordset)   
     
     # Synonym analysis
@@ -82,17 +82,24 @@ def preprocessing(input_doc, output_path):
     edges = []
     for word in wordset:
         # Co-Occurrence edges
-        for entry in sentence_dict[word]: 
-            if not isinstance(entry, (list, tuple)):
-                word2 = entry
-                weight = 1 
-            else: 
-                word2 = entry[0]
-                weight = entry[1] if len(entry) > 1 else 1
-            edges.append([node_dict[word][0], node_dict[word2][0], "CO_OCCURRENCE", weight])
+        for co_occurrence in sentence_dict[word]: 
+            if isinstance(co_occurrence, tuple):
+                if len(co_occurrence) == 2:
+                    word2, weight = co_occurrence
+                elif len(co_occurrence) >= 3:
+                    # Extract first two elements if tuple has more than 2 items
+                    word2, weight = co_occurrence[:2]
+                else:
+                    # Skip malformed tuples
+                    continue
+            else:
+                # Handle non-tuple entries
+                word2 = co_occurrence
+                weight = 1
+            edges.append([node_dict[word][0], node_dict[word2][0], weight, "CO_OCCURRENCE"])
         # Synonym edges
         for word2 in synonym_dict.get(word, []):
-            edges.append([node_dict[word][0], node_dict[word2][0], "SYNONYM_OF", 1])
+            edges.append([node_dict[word][0], node_dict[word2][0], 1, "SYNONYM_OF"])
 
     # Write nodes.csv with updated header
     with open(os.path.join(output_path, "nodes.csv"), mode="w", newline="", encoding='utf-8') as file:
@@ -101,10 +108,10 @@ def preprocessing(input_doc, output_path):
         writer.writerow([":ID", "text", "type", "chapter", "preprocessed", ":LABEL", "count", "sentiment", "location"])
         writer.writerows(nodes)
 
-    # Write edges.csv (unchanged)
+    # Write edges.csv
     with open(os.path.join(output_path, "edges.csv"), mode="w", newline="", encoding='utf-8') as file:
         writer = csv.writer(file)
-        writer.writerow([":START_ID", ":END_ID", ":TYPE", "weight"])
+        writer.writerow([":START_ID", ":END_ID", "weight", ":TYPE"])
         writer.writerows(edges)
 
 def __init__(input_path, output_path):
