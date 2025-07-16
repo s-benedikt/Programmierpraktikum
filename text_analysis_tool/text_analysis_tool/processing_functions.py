@@ -133,7 +133,7 @@ def sentence_analysis(clean_sentences, wordset, threshold):
                 x = word_list[i]
                 y = word_list[j]
                 count_dict[(x,y)] += 1
-                count_dict[(y,x)] += 1
+                #count_dict[(y,x)] += 1
         
         
         #for x in words_in_sentence:
