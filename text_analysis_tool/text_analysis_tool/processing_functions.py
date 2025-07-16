@@ -99,25 +99,18 @@ def sentiment_analysis(sentences, wordset, clean_sentences):
     return {word: np.mean(scores) if scores else 0 
             for word, scores in sentiment_dict.items()}
 
-""" Determines how often words occur together in the same sentence
-and returns for each word a list of (other_word, count) tuple where count >= threshold.
-Iterates over each sentence's token list, removes duplicate tokens in the same sentence, 
-conversion to list (again) to index by position 
-increment count for both directions to make lookups later simpler when treating undirected co-occurrences
-Args:
+
+def sentence_analysis(clean_sentences, wordset, threshold):
+    """ Determines how often words occur together in the same sentence
+    and returns for each word a list of (other_word, count) tuple where count >= threshold.
+    Iterates over each sentence's token list, removes duplicate tokens in the same sentence, 
+    conversion to list (again) to index by position 
+    increment count for both directions to make lookups later simpler when treating undirected co-occurrences
+    input:
     clean_sentences (List[List[str]]): Each sentence as a list of lemmatized tokens.
     wordset (Set[str]): The set of all unique tokens in the document.
     threshold (int): Minimum co‑occurrence count to include a pair
-Returns:
-    dict: Mapping (word1, word2) → co‑occurrence count. """
-def sentence_analysis(clean_sentences, wordset, threshold):
-    #TODO: (isa) adjust function so amount of co_occurences will be returned as well, adjusting threshold
-    """
-    determines how often words occur in the same sentence together
-    input: list of cleaned sentences, set of words occuring in the text
-    output: dictionary with key being each word of the wordset and value being a list of 
-            tuples with words and the number of co_occurrences
-    """
+    output: dict: Mapping (word1, word2) → co‑occurrence count. """
     # initialise all counts to zero
     #count_dict = {(x,y): 0 for x in wordset for y in wordset}
     count_dict = defaultdict(int)
@@ -143,6 +136,7 @@ def sentence_analysis(clean_sentences, wordset, threshold):
                 #if x != y:
                     #count_dict[(x,y)] += 1
     #analysis_dict = {x: [(y, count_dict[(x,y)]) for y in wordset if count_dict[(x,y)] >= threshold] for x in wordset}
+    analysis_dict = {}
     for x in wordset:
         pairs = []
         for y in wordset:
