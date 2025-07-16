@@ -17,7 +17,7 @@ from nltk.corpus import wordnet as wn
 from collections import defaultdict, Counter
 import pathlib
 
-nlp = spacy.load("en_core_web_sm")
+nlp = spacy.load("en_core_web_lg")
 nltk.download("wordnet", quiet=True)
 nltk.download("omw-1.4")
 
@@ -68,18 +68,19 @@ def preprocessing(input_doc, output_path):
         node_dict[word].append(count_dict[word])
         node_dict[word].append(sentiment_dict[word])
         node_dict[word].append(pos_labels.get(word, "X"))
+        node_dict[word].append(location_dict.get(word, []))
         
         # Create node with all properties
         nodes.append([
             node_id,                # :ID
             word,                   # text
-            pos_labels.get(word, "Other"), # type
-            "",                     # chapter
-            "",                     # preprocessed
-            pos_labels.get(word, "Other"), # :LABEL (intentionally same as "type" for downstream processing compatibility)
             count_dict[word],       # count
-            sentiment_dict[word],   # sentiment
+            sentiment_dict[word],
+            pos_labels.get(word, "Other"), # type
+            #"",                     # chapter
+            #"",                     # preprocessed
             ";".join(map(str, location_dict[word])) # location: ;-separated sentence index
+            pos_labels.get(word, "Other"), # :LABEL (intentionally same as "type" for downstream processing compatibility)
         ])
         id += 1
 
@@ -129,7 +130,7 @@ def preprocessing(input_doc, output_path):
     with open(os.path.join(output_path, "nodes.csv"), mode="w", newline="", encoding='utf-8') as file:
         writer = csv.writer(file)
         # Updated header with additional columns
-        writer.writerow([":ID", "text", "type", "chapter", "preprocessed", ":LABEL", "count", "sentiment", "location"])
+        writer.writerow([":ID", "text", "count", "sentiment", "type", "location", ":LABEL"])
         writer.writerows(nodes)
 
     # Write edges.csv
