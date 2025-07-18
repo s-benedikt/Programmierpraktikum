@@ -60,6 +60,7 @@ def preprocessing(input_doc, output_path):
 
     # Prepare nodes with additional columns
     nodes = []
+    valid_node_ids = set()
     for word in wordset:
         node_id = id
         node_dict[word] = []
@@ -83,6 +84,7 @@ def preprocessing(input_doc, output_path):
                 ";".join(map(str, location_dict[word])), # location: ;-separated sentence index
                 pos_labels.get(word, "Other"), # :LABEL (intentionally same as "type" for downstream processing compatibility)
             ])
+            valid_node_ids.add(node_id)
         id += 1
 
     #Prepares edges for graph database neo4j 
@@ -98,18 +100,19 @@ def preprocessing(input_doc, output_path):
     for word in wordset:
         # Co-Occurrence edges
         for word2, weight in sentence_dict[word]:
-            edges.append([node_dict[word][0], node_dict[word2][0], weight, "CO_OCCURRENCE"])
+            src_id = node_dict[word][0]
+            tgt_id = node_dict[word2][0]
+            if src_id in valid_node_ids and tgt_id in valid_node_ids:
+                edges.append([src_id, tgt_id, weight, "CO_OCCURRENCE"])
         
         #Synonym edges: 
         #synonym_dict[word] is a list of words that are synonyms of "word" (also appear in the text)
         #Creates an edge [source_id, target_id, weight, type] for each synonym pair.
         for word2 in synonym_dict.get(word, []):
-            edges.append([
-                node_dict[word][0],     # :START_ID - unique numeric ID of the source word node
-                node_dict[word2][0],    # :END_ID - unique numeric ID of the target (synonym) node
-                1,                      # weight - assign default weight 1 to synonym links
-                "SYNONYM_OF"])          # relationship type label, indicates synonym relationship
-
+            src_id = node_dict[word][0]             # :START_ID, the ID of the source node
+            tgt_id = node_dict[word2][0]        # :END_ID, the ID of the target node
+            if src_id in valid_node_ids and tgt_id in valid_node_ids:   # Check if both nodes are valid
+                edges.append([src_id, tgt_id, 1, "SYNONYM_OF"])     # weight is 1 for synonym edges, type is "SYNONYM_OF"
     # Write nodes.csv with updated header
     with open(os.path.join(output_path, "nodes.csv"), mode="w", newline="", encoding='utf-8') as file:
         writer = csv.writer(file)

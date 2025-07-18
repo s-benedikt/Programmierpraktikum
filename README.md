@@ -2,7 +2,7 @@
 ## Requirements
 - Python 3
 - Neo4j 17+
-- Java 17+
+- Java 17 or 21 (!) Java 22+ is unsupported by the Neo4j Bulk Import
 - An existing Neo4j DBMS
 - An existing Neo4j DB
 - A machine with Windows 11+, macOS 15+ or a up-to-date Unix-Based Linux Distribution
