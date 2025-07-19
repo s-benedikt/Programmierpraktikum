@@ -46,7 +46,7 @@ def process_all(directory, input_file):
     if not Path(input_doc).exists() or not str(input_doc).lower().endswith('.docx'):            # Check if the input document exists and is a .docx file
         raise FileNotFoundError(f"Input document not found at {input_doc}")
     if not Path(output_path).exists():                                                          # Check if the output path exists
-        raise FileNotFoundError(f"Neo4j directory not found at {directory}")
+        Path(output_path).mkdir()
     try:                                                                                        # Attempt to initialize the preprocessing module
         processor = pp.__init__(input_doc, output_path)
     except PackageNotFoundError:
