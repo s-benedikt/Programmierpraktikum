@@ -48,7 +48,7 @@ def process_all(directory, input_file):
     if not Path(output_path).exists():                                                          # Check if the output path exists
         raise FileNotFoundError(f"Neo4j directory not found at {directory}")
     try:                                                                                        # Attempt to initialize the preprocessing module
-        pp.__init__(input_doc, output_path)
+        processor = pp.__init__(input_doc, output_path)
     except PackageNotFoundError:
         raise FileNotFoundError("The selected file is not a correctly formatted .docx file or is corrupted. Please select a valid Word document.")
 
@@ -89,7 +89,7 @@ def main():
         Returns:
             None: If the processing is successful, it will print a success message and import the data into Neo4j.
     '''
-    app = QApplication(sys.argv)                                                                # Initialize the Qt application for the GUI interface
+    app = QApplication.instance() or QApplication(sys.argv)                                     # Initialize the Qt application for the GUI interface
     user_input = interface.get_user_input()                                                     # Get user input through the GUI interface
     if not user_input:                                                                          # Check if the user canceled the input dialog
         print("Operation was canceled by user.")

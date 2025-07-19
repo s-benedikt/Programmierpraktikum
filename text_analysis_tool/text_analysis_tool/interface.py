@@ -13,6 +13,24 @@
     Please reference the README.md for more details on usage and setup.
 '''
 
+
+
+import sys
+import traceback
+from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import QApplication
+
+QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True) # type: ignore            # Set high DPI scaling for better appearance on high-resolution displays
+QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True) # type: ignore               # Use high DPI pixmaps for better appearance on high-resolution displays
+
+# Ensure a QApplication exists before any QWidget is created (important for testing and headless environments)
+# app = QApplication.instance()
+# if app is None:
+#     app = QApplication(sys.argv)
+    
+app = QApplication(sys.argv)
+from PyQt5.QtCore import QThread, pyqtSignal
+
 # Import necessary libraries
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QLabel, QLineEdit, 
                             QPushButton, QVBoxLayout, QWidget, QFileDialog, 
@@ -24,18 +42,6 @@ from PyQt5.QtCore import Qt
 from PyQt5.QtCore import Qt as QtCoreQt
 from PyQt5.QtGui import QFont
 from PyQt5.QtCore import QTimer
-
-import sys
-from PyQt5.QtWidgets import QApplication
-
-# Ensure a QApplication exists before any QWidget is created (important for testing and headless environments)
-app = QApplication.instance()
-if app is None:
-    app = QApplication(sys.argv)
-    
-QApplication.setAttribute(QtCoreQt.AA_EnableHighDpiScaling, True) # type: ignore            # Set high DPI scaling for better appearance on high-resolution displays
-QApplication.setAttribute(QtCoreQt.AA_UseHighDpiPixmaps, True) # type: ignore               # Use high DPI pixmaps for better appearance on high-resolution displays
-from PyQt5.QtCore import QThread, pyqtSignal
 
 class Worker(QThread):
     '''
@@ -87,8 +93,8 @@ class Worker(QThread):
             self.process_func(self.directory, self.input_file)
             self.finished.emit()
         except Exception as e:                                      # If an error occurs, emit the error signal     
-            self.error.emit(str(e))
-            #self.error.emit(traceback.format_exc())
+            #self.error.emit(str(e))
+            self.error.emit(traceback.format_exc())
 class DragDropLineEdit(QLineEdit):
     '''
     A custom QLineEdit that supports drag-and-drop functionality.
@@ -318,7 +324,7 @@ class DirectoryBrowser(QMainWindow):
         
         # Label for the directory input
         label = QLabel("Neo4j DBMS Directory:")
-        label.setFont(QFont("Segoe UI", 12))
+        label.setFont(QFont("Arial", 12))
         form_layout.addRow(label, path_row)
 
         # Input file row
@@ -352,7 +358,7 @@ class DirectoryBrowser(QMainWindow):
 
         # Label for the user
         label = QLabel("Input file (only .docx):")
-        label.setFont(QFont("Segoe UI", 12))
+        label.setFont(QFont("Arial", 12))
         form_layout.addRow(label, input_file_row)
 
         main_layout.addLayout(form_layout)
