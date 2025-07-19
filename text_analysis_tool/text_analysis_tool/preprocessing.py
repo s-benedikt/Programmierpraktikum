@@ -43,7 +43,7 @@ def preprocessing(input_doc, output_path):
     id = 0
     count_dict = pf.count(clean_text)
     sentiment_dict = pf.sentiment_analysis(sentences, wordset, clean_sentences)
-    sentence_dict = pf.sentence_analysis(clean_sentences, wordset, 10) #test tomorrow! else 1
+    sentence_dict = pf.sentence_analysis(clean_sentences, wordset, 10)
     pos_labels = pf.label_mapping(doc, wordset)   
     
     # Synonym analysis: 
@@ -79,8 +79,6 @@ def preprocessing(input_doc, output_path):
                 count_dict[word],       # count
                 sentiment_dict[word],
                 pos_labels.get(word, "Other"), # type
-                #"",                     # chapter
-                #"",                     # preprocessed
                 ";".join(map(str, location_dict[word])), # location: ;-separated sentence index
                 pos_labels.get(word, "Other"), # :LABEL (intentionally same as "type" for downstream processing compatibility)
             ])
