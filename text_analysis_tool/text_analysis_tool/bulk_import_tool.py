@@ -46,32 +46,24 @@ def bulk_import(
     env = os.environ.copy()             # Copy current environment variables
     env["NEO4J_HOME"] = neo4j_home      # Set NEO4J_HOME environment variable to the Neo4j home directory
 
-    try:
-        print("Running bulk import command:")
-        print(" ".join(f'"{c}"' if ' ' in c else c for c in command))   # Print the command to be executed
+
+    print("Running bulk import command:")
+    print(" ".join(f'"{c}"' if ' ' in c else c for c in command))   # Print the command to be executed
+    
+    result = subprocess.run(                                        # Execute the command using subprocess
+        command,
+        env=env,
+        cwd=neo4j_home,
+        check=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True
+    )
+    
+    print("Import completed successfully!")                         # Print success message
+    print(result.stdout)
+    return True
         
-        result = subprocess.run(                                        # Execute the command using subprocess
-            command,
-            env=env,
-            cwd=neo4j_home,
-            check=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True
-        )
-        
-        print("Import completed successfully!")                         # Print success message
-        print(result.stdout)
-        return True
-        
-    except subprocess.CalledProcessError as e:                          # Handle errors during command execution
-        print("Import failed with error:")
-        print(e.stderr)
-        return False
-    except Exception as e:
-        print("Unexpected error during import:")
-        print(str(e))
-        return False
 if __name__ == "__main__":
     '''
         Main entry point for the script.
