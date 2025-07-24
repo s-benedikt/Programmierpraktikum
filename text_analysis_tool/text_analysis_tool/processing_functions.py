@@ -1,5 +1,4 @@
 #preprocessing
-
 #imports
 import spacy
 from collections import Counter
@@ -7,9 +6,9 @@ from nltk.sentiment.vader import SentimentIntensityAnalyzer
 from collections import defaultdict
 from nltk.corpus import wordnet as wn
 from textblob import TextBlob
-import spacy
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 import numpy as np
+
 nlp = spacy.load("en_core_web_sm")
 
 def clean(tokens):
@@ -112,7 +111,6 @@ def sentence_analysis(clean_sentences, wordset, threshold):
     threshold (int): Minimum co‑occurrence count to include a pair
     output: dict: Mapping (word1, word2) → co‑occurrence count. """
     # initialise all counts to zero
-    #count_dict = {(x,y): 0 for x in wordset for y in wordset}
     count_dict = defaultdict(int)
 
     # go through each sentence
@@ -126,16 +124,7 @@ def sentence_analysis(clean_sentences, wordset, threshold):
                 x = word_list[i]
                 y = word_list[j]
                 count_dict[(x,y)] += 1
-                #count_dict[(y,x)] += 1
         
-        
-        #for x in words_in_sentence:
-            #for y in words_in_sentence:
-
-                # increase counter for current pair of words (as long as the words are not the same)
-                #if x != y:
-                    #count_dict[(x,y)] += 1
-    #analysis_dict = {x: [(y, count_dict[(x,y)]) for y in wordset if count_dict[(x,y)] >= threshold] for x in wordset}
     analysis_dict = {}
     for x in wordset:
         pairs = []
