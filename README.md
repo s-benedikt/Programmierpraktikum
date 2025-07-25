@@ -7,11 +7,19 @@
 - An existing Neo4j DB
 - A machine with Windows 11+, macOS 15+ or a up-to-date Unix-Based Linux Distribution
 ## Execute
-Go into the `text_analysis_tool` folder. Create a `.venv` and install the `requirements.txt`. Also install the languge package you want to use:
+Go into the `text_analysis_tool` folder. Create a `.venv` and install the `requirements.txt`. Also install the language package you want to use:
 ```python
 python -m spacy download en_core_web_sm
 ```
-Use the CMD, navigate to the folder `text_analysis_tool` and run the command `pip install -e .` to install the package. Then execute the `main.py` file.
+Use the CMD, navigate to the folder `text_analysis_tool` and run the command `pip install -e .` to install the package. 
+Additionally, run the following code to activate VADER lexicon from NLTK: 
+```python
+import nltk
+nltk.downloader.download('vader_lexicon')
+```
+Then execute the `main.py` file.
+
+
 ### Usage
 In Neo4j Desktop 2, copy the path of the DB directory into the first Directory Input Bar.
 
